@@ -225,8 +225,12 @@ class Goldfish {
     Object.assign(this, cfg);
 
     const pal  = FISH_PALETTES[cfg.palette % FISH_PALETTES.length];
-    const haze = new THREE.Color(HAZE_COLOR);
-    const hazeAmt = 0.16;
+    // The colour of the water they are seen through. Winter passes a colder
+    // one: under ice the same orange fish sits against a different blue, and
+    // keeping the autumn haze there made them read as painted on rather than
+    // as being down in it.
+    const haze = new THREE.Color(cfg.haze ?? HAZE_COLOR);
+    const hazeAmt = cfg.hazeAmt ?? 0.16;
 
     const uniforms = {
       uTime:  { value: 0 },
@@ -345,7 +349,7 @@ class Goldfish {
  * composited onto a plane sitting at swimming depth — which means the floating
  * project objects still occlude them through ordinary depth testing.
  */
-export function buildFishField(scene, renderer) {
+export function buildFishField(scene, renderer, opts = {}) {
   const specs = [
     { cx: -3.4, cz: -1.0, rx: 3.1, rx2: 1.1, rz: 4.6, rz2: 1.6, cy: FISH_Y,        speed: 0.150, scale: 0.82, palette: 0 },
     { cx:  3.6, cz:  9.4, rx: 2.7, rx2: 0.9, rz: 5.2, rz2: 1.8, cy: FISH_Y - 0.06, speed: 0.126, scale: 0.70, palette: 1 },
@@ -357,7 +361,13 @@ export function buildFishField(scene, renderer) {
 
   const fishScene = new THREE.Scene();
   const fish = specs.map((s, i) => {
-    const f = new Goldfish({ ...s, phase: (i * 1.97) % TWO_PI, swim: 0.040 + (i % 3) * 0.006 });
+    const f = new Goldfish({
+      ...s,
+      phase: (i * 1.97) % TWO_PI,
+      swim: 0.040 + (i % 3) * 0.006,
+      haze: opts.haze,
+      hazeAmt: opts.hazeAmt,
+    });
     fishScene.add(f.group);
     return f;
   });
@@ -383,7 +393,9 @@ export function buildFishField(scene, renderer) {
     uniforms: {
       uTex:      { value: rtA.texture },
       uRes:      { value: new THREE.Vector2(1, 1) },
-      uStrength: { value: 0.92 },
+      // How much of the fish layer reaches the frame. Under ice they are
+      // meant to be only just there, so winter turns this well down.
+      uStrength: { value: opts.strength ?? 0.92 },
     },
     transparent: true,
     premultipliedAlpha: true,

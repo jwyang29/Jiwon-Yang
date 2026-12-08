@@ -369,7 +369,10 @@ function normalizeModel(model, targetSize = 1.56) {   // 1.95 × 0.8 ≈ 1.56
 // ─── Build all floating objects ───────────────────────────────────────────────
 // onFootprint(i, rx, rz) lets main.js update shadow-ellipse uniforms once a
 // GLB's real bounding box is known.
-export function buildObjects(scene, onFootprint) {
+// onBuilt(group, i) fires once the group actually holds geometry, whether that
+// came from the GLB or from the fallback. Winter uses it to recolour a model
+// it could not have touched at build time, since the loads are async.
+export function buildObjects(scene, onFootprint, onBuilt) {
   const loader = new GLTFLoader();
   const base   = import.meta.env.BASE_URL || '/';
   const meshes = [];
@@ -401,6 +404,7 @@ export function buildObjects(scene, onFootprint) {
         model.traverse((c) => { if (c.isMesh) c.castShadow = true; });
         group.add(model);
         if (onFootprint) onFootprint(i, fp.rx, fp.rz);
+        if (onBuilt) onBuilt(group, i);
       },
       undefined,
       () => {
@@ -409,6 +413,7 @@ export function buildObjects(scene, onFootprint) {
         fb.scale.setScalar(1.35);   // 1.69 × 0.8
         fb.traverse((c) => { if (c.isMesh) c.castShadow = true; });
         group.add(fb);
+        if (onBuilt) onBuilt(group, i);
       },
     );
 
@@ -441,6 +446,20 @@ export function layoutObjects(meshes, z0, z1, xLimit) {
     p.rz = z0 + p.lane * span;
     p.rx = THREE.MathUtils.clamp(p.baseRx, -xLimit, xLimit);
     m.position.set(p.rx, m.position.y, p.rz);
+  });
+}
+
+/**
+ * Winter: the water is frozen, so nothing drifts or bobs. Each object is set
+ * down once, at the position layoutObjects worked out, and left there. The
+ * small fixed turn per object is deterministic so the pool looks the same on
+ * every reload rather than being re-shuffled.
+ */
+export function freezeObjects(meshes, y = 0.10) {
+  meshes.forEach((m, i) => {
+    const p = m.userData.project;
+    m.position.set(p.rx, y, p.rz);
+    m.rotation.y = Math.sin(i * 41.7) * 0.5;
   });
 }
 

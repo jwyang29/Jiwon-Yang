@@ -8,3 +8,10 @@ dist/
 .claude/
 Icon
 Icon?
+
+# build artefacts of scripts/make_pdf.mjs
+public/projects/_print.html
+portfolio-web.pdf
+
+# venv for scripts/make_cv*.py
+.venv-cv/

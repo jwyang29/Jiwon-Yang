@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "git add -A && (git diff --cached --quiet || git commit -m \"Update site\") && git push origin main",
-    "deploy:legacy": "npm run build && gh-pages -d dist --dotfiles --no-history"
+    "deploy:legacy": "npm run build && gh-pages -d dist --dotfiles --no-history",
+    "pdf": "node scripts/make_pdf.mjs"
   },
   "devDependencies": {
     "gh-pages": "^6.3.0",

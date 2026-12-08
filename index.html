@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="winter">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -120,7 +120,7 @@
 
     /* Both labels sit straight on the water now, so they share one treatment
        and carry a dark shadow to stay legible over a moving surface. */
-    #pool-btn, #mic-btn {
+    #pool-btn, #mic-btn, #draw-btn, #clear-btn {
       background: none;
       border: none;
       padding: 0;
@@ -137,12 +137,13 @@
     /* No rule at rest. It comes back on hover so the affordance survives, and
        stays on MIC while it is listening, where it marks state rather than
        decorating. */
-    #pool-btn, #mic-btn {
+    #pool-btn, #mic-btn, #draw-btn, #clear-btn {
       text-decoration: none;
       text-underline-offset: 4px;
       text-decoration-thickness: 1.5px;
     }
-    #pool-btn:hover, #mic-btn:hover { text-decoration: underline; }
+    #pool-btn:hover, #mic-btn:hover,
+    #draw-btn:hover, #clear-btn:hover { text-decoration: underline; }
     #pool-btn:hover { color: rgba(253, 202, 148, 1); }
 
     .ui-right { display: flex; align-items: center; gap: 18px; }
@@ -366,6 +367,138 @@
       #hint     { font-size: 9.2px; margin-top: 14px; }
       #st-hint  { font-size: 9.2px; }
     }
+
+    /* ══ Winter ═══════════════════════════════════════════
+       The pool has frozen and snow has settled over it. Every rule above was
+       written for white and orange type over dark water; on a snowfield the
+       same values have no contrast at all, so this block inverts the lot.
+       Lift the class off <html> and the autumn pool comes back untouched.
+
+       The warm accent retreats to the hover and selection states. What colour
+       is left in the scene belongs to the ornaments lying in the snow, which
+       is the only reason they read as found objects rather than as tinsel. */
+    html.winter {
+      /* The same six tokens public/projects/layout.css switches, repeated
+         here because this page carries its own copy of them. They have to
+         agree: the selection chrome on the pool and the headings on a project
+         page are meant to be the same orange. */
+      --paper:   #EDF3F8;
+      --ink:     #111A23;
+      --monarch: #C2561A;
+      --wing:    #D3E2F0;
+
+      --w-ink:  #2B3C4E;   /* cold slate, for type that has to carry */
+      --w-dim:  #5A7085;   /* the same hue let down, for secondary cues */
+      --w-halo: rgba(255, 255, 255, 0.92);
+    }
+
+    /* The selection chrome was written against the autumn orange as a literal
+       in half a dozen places. Winter points the lot at the token instead. */
+    html.winter #bbox-border        { border-color: var(--monarch); }
+    html.winter #bbox-border::before { border-top-color: var(--monarch);
+                                       border-left-color: var(--monarch); }
+    html.winter #bbox-border::after  { border-bottom-color: var(--monarch);
+                                       border-right-color: var(--monarch); }
+    html.winter #bbox-border {
+      box-shadow: 0 0 18px rgba(194, 86, 26, 0.45),
+            inset 0 0 18px rgba(194, 86, 26, 0.08);
+    }
+    html.winter #bbox-label { background: var(--monarch); }
+    html.winter body { background: #D7E2EC; }
+
+    /* The scene has two surfaces now and they are at opposite ends of the
+       scale: bare ice down the middle of the frame, snow banked along its left
+       and right. So the overlays split by where they sit.
+
+       The corner controls are in the band by construction, because the band is
+       anchored to the frame's edge rather than to the pool. They get dark ink
+       and a white halo, which is what reads on snow.
+
+       Everything centred sits on the ice and gets the opposite: a pale glyph
+       over a cool dark shadow, which is what the summer pool used and for the
+       same reason. */
+    html.winter #hint,
+    html.winter #st-hint {
+      color: rgba(238, 246, 252, 0.95);
+      text-shadow:
+        0 1px 10px rgba(14, 38, 58, 0.70),
+        0 0px  3px rgba(14, 38, 58, 0.55);
+    }
+    html.winter #pool-btn,
+    html.winter #mic-btn,
+    html.winter #draw-btn,
+    html.winter #clear-btn {
+      color: var(--w-ink);
+      text-shadow: 0 1px 8px var(--w-halo), 0 0 3px var(--w-halo);
+    }
+    html.winter #pool-btn:hover,
+    html.winter #mic-btn:hover,
+    html.winter #draw-btn:hover,
+    html.winter #clear-btn:hover { color: var(--monarch); }
+
+    html.winter #lang-btn {
+      color: var(--w-ink);
+      border-color: rgba(43, 60, 78, 0.55);
+    }
+    html.winter #lang-btn:hover {
+      color: var(--monarch);
+      border-color: rgba(208, 91, 0, 0.75);
+    }
+
+    html.winter #floating-name {
+      color: rgba(250, 253, 255, 0.97);
+      /* One tight dark drop to hold the hairlines of the script together, one
+         wide one for depth, and a cold glow so it sits in the ice rather than
+         on top of it. */
+      text-shadow:
+        0 2px  3px rgba(10, 32, 50, 0.55),
+        0 8px 24px rgba(8, 26, 42, 0.45),
+        0 2px 28px rgba(126, 178, 214, 0.40);
+    }
+    html.winter #floating-name:hover {
+      color: var(--wing);
+      text-shadow:
+        0 2px  3px rgba(10, 32, 50, 0.55),
+        0 2px 30px rgba(208, 91, 0, 0.55);
+    }
+
+    html.winter #statement {
+      color: rgba(250, 253, 255, 0.97);
+      text-shadow:
+        0 2px 14px rgba(10, 32, 50, 0.60),
+        0 1px  3px rgba(10, 32, 50, 0.45);
+    }
+    /* The gloss keeps its warmth: it is the one word in the statement set
+       apart by colour, and it has to stay legible over a mid blue. */
+    html.winter .st-feel { color: #F09B45; }
+
+    html.winter #bbox-sub {
+      color: var(--wing);
+      text-shadow: 0 1px 6px rgba(10, 32, 50, 0.55);
+    }
+
+    /* ── Drawing controls ──────────────────────────────────
+       CLEAR is there on every device. DRAW is not: a finger has to choose
+       between drawing and scrolling the page, and a mouse does not, so the
+       mode toggle only appears where that choice actually exists. */
+    #draw-btn, #clear-btn { display: none; }
+    html.winter #clear-btn { display: inline; }
+    @media (hover: none) {
+      html.winter #draw-btn { display: inline; }
+    }
+    html.winter #draw-btn.active {
+      color: var(--monarch);
+      font-weight: bold;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    @media (max-width: 640px) {
+      html.winter #draw-btn,
+      html.winter #clear-btn { font-size: 10px; letter-spacing: 0.2em; }
+      .ui-right { gap: 13px; }
+    }
   </style>
 </head>
 <body>
@@ -397,6 +530,8 @@
     <button id="pool-btn">about THE POOL</button>
     <div class="ui-right">
       <button id="lang-btn" class="lang-toggle">KO</button>
+      <button id="draw-btn">DRAW</button>
+      <button id="clear-btn">CLEAR</button>
       <button id="mic-btn">MIC</button>
     </div>
   </div>
@@ -408,14 +543,14 @@
       <h2>The Pool</h2>
       <div class="card-sub" data-i18n="main.pool.sub">— How this portfolio works</div>
       <p data-i18n="main.pool.p1">
-        This site is a swimming pool. Every object floating on the
-        water is <b>one project</b> — drifting, bobbing, waiting to be
-        picked up.
+        This site is a swimming pool. It froze over this winter and the snow
+        settled on it. Every object resting on the snow is <b>one project</b>,
+        waiting to be picked up.
       </p>
       <hr class="card-rule">
       <p data-i18n="main.pool.p2"><b>SCROLL</b> — drift down the pool to find more works.</p>
       <p data-i18n="main.pool.p3"><b>HOVER / TAP</b> — an object shows its name. Tap again to dive in.</p>
-      <p data-i18n="main.pool.p4"><b>MIC</b> — let the water listen. Speak, and the ripples answer.</p>
+      <p data-i18n="main.pool.p4"><b>DRAG</b> press and move across the snow and your line cuts into it. CLEAR sweeps the field flat, and on a phone you tap DRAW first.</p>
       <hr class="card-rule">
       <p style="margin-bottom:0" data-i18n="main.pool.p5">
         Designed &amp; built by <b>Jiwon Yang</b> — tap my name in the

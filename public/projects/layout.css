@@ -28,6 +28,33 @@
   --sans: var(--ui);
 }
 
+/* ══ Winter ═══════════════════════════════════════════════════════════════
+ * The pool froze over, so the pages it leads to freeze with it.
+ *
+ * Every colour on these pages comes through the six tokens above, which is why
+ * this is one block and not an edit to each of the sixteen files. Taking
+ * class="winter" off <html> puts autumn back exactly as it was.
+ *
+ * Most of the shift is in the neutrals rather than in anything blue: the
+ * ground goes from a warm cream to an ice white and the ink from a warm
+ * near-black to a cold one. A page reads as cold because its neutrals are
+ * cold. The wing light goes from peach to pale ice for the same reason.
+ *
+ * The monarch orange stays. It is the one colour this portfolio is known by,
+ * and a single warm accent is what keeps a cold palette from reading as a
+ * greyscale page that failed to load. Pulled a shade deeper so it holds its
+ * edge against a ground this pale.
+ */
+html.winter {
+  --wing:    #D3E2F0;  /* wing light, frozen over */
+  --veil:    #99AEC2;  /* veil blue, a shade colder */
+  --monarch: #C2561A;  /* the one warm thing left */
+  --ink:     #111A23;  /* a blue near-black, not a warm one */
+  --paper:   #EDF3F8;  /* ice ground */
+  --veil-d:  #43576C;  /* the readable cut of the veil */
+}
+
+
 /* ── Language toggle (nav) ────────────────────────────────────── */
 .lang-toggle {
   background: none;
@@ -561,3 +588,71 @@ a.works-row:hover { background: var(--salmon); }
   .section-grid .window-body:not(:has(img)) { min-height: 180px; }
 }
 
+
+/* ── Print ────────────────────────────────────────────────────────
+   Paper gets the same palette as the screen, so print-color-adjust
+   has to be explicit or Chrome drops every fill. Everything that
+   only exists to navigate (the bar, the toggle, the next link, the
+   WIP carousel controls) comes off, moving picture and embed frames
+   come off, and the two column grids collapse to one column rather
+   than relying on the 640px breakpoint, which an A4 text block
+   sits just above.
+──────────────────────────────────────────────────────────────── */
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html { scroll-behavior: auto; }
+  body { background: var(--paper); }
+  main { max-width: none; padding: 0; }
+
+  /* screen furniture */
+  nav, .lang-toggle, .next-project,
+  .barrel-nav, .barrel-hint,
+  video, iframe, .window-body--embed { display: none !important; }
+
+
+  /* one column, and no reserved space for pictures that never came */
+  .hero-grid, .section-grid, .window-grid { grid-template-columns: 1fr !important; }
+  .window-body,
+  .hero-grid .window-body,
+  .section-grid .window-body { min-height: 0 !important; }
+
+  /* the WIP cards are stacked on top of each other on screen */
+  .barrel-stage { height: auto !important; overflow: visible !important; }
+  .barrel { position: static !important; }
+  .wip-card {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 0 22px !important;
+  }
+
+  /* pagination */
+  .section, .window, .section-grid, .wip-card,
+  .works-row, .meta-rows .row, .skills-row { break-inside: avoid; }
+  h1, h2, .section-bracket, .hero-grid { break-after: avoid; }
+  /* a picture keeps its own proportions and fits one sheet. the peach
+     ground is a placeholder for an empty frame, so it goes once a
+     picture is actually in there */
+  .window-body:has(img) { background: var(--paper) !important; }
+  .window-body img {
+    width: auto !important;
+    max-width: 100%;
+    max-height: 148mm;
+    margin: 0 auto;
+  }
+  /* the portrait has to share its sheet with the opening text */
+  .hero-grid .window-body img { max-height: 105mm; }
+
+  /* one project per sheet when printed from the combined document */
+  .pdf-page { break-before: page; }
+  .pdf-page:first-of-type { break-before: avoid; }
+  .pdf-page .section:first-child,
+  .pdf-page .hero-grid:first-child { margin-top: 0; }
+}
