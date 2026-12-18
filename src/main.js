@@ -331,6 +331,7 @@ if (WINTER) {
         uTime:       { value: 0 },
         uCover:      { value: SNOW_TUNE.cover },
         uBank:       { value: SNOW_TUNE.bank },
+        uBankFit:    { value: 1 },
         uBankEdge:   { value: SNOW_TUNE.bankEdge },
         uMidSnow:    { value: SNOW_TUNE.midSnow },
         // Written by resize(): the band is anchored to the frame, not the
@@ -635,6 +636,25 @@ let introPx    = 0;        // scroll length of that opening stretch
 
 const scrollSpace = document.getElementById('scroll-space');
 
+/* How much of SNOW_TUNE.bank a frame of this shape should actually get.
+ *
+ * The band is written as a world distance, which holds as long as the frame
+ * is wider than it is tall. Below that it stops holding: a portrait screen
+ * shows about half the world width a landscape one does, and in the worst
+ * case the camera has already risen as far as it will go, so the width keeps
+ * shrinking with the aspect. 2.6 units then take most of the screen, and the
+ * ice, which is the surface worth looking at, is left as a strip.
+ *
+ * Exactly 1.0 at 1:1 and above, so no landscape window changes. The exponent
+ * is a little over 1, which takes a phone past plain proportion: on a 390 px
+ * screen the frame should give up more than its share, not reproduce the
+ * desktop picture at a smaller size.
+ */
+function bankFit(aspect) {
+  if (aspect >= 1) return 1;
+  return Math.pow(Math.max(aspect, 0.4), 1.4);
+}
+
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h);
@@ -665,6 +685,7 @@ function resize() {
   if (fishField) fishField.setSize();
   if (WINTER) {
     snow.material.uniforms.uViewHalfX.value = visibleHalfZ * camera.aspect;
+    snow.material.uniforms.uBankFit.value   = bankFit(camera.aspect);
     // layoutObjects only moved where they belong. In winter they are not
     // drifting, so they have to be put back on their marks.
     freezeObjects(objects);

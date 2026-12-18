@@ -436,6 +436,25 @@
     html.winter #draw-btn:hover,
     html.winter #clear-btn:hover { color: var(--monarch); }
 
+    /* On a portrait screen the snow band is a thin strip, so these labels
+       start on it and finish out on the ice. The soft halo above was drawn
+       for snow and leaves slate on slate once they cross. Here it tightens
+       into a ring that holds the letterforms over either ground, which is the
+       one treatment that works on both: pale glyphs would read on the ice and
+       then vanish into the strip. */
+    @media (max-aspect-ratio: 1 / 1) {
+      html.winter #pool-btn,
+      html.winter #mic-btn,
+      html.winter #draw-btn,
+      html.winter #clear-btn {
+        text-shadow:
+          0 0 2px rgba(255, 255, 255, 0.95),
+          0 0 3px rgba(255, 255, 255, 0.95),
+          0 0 6px rgba(255, 255, 255, 0.85),
+          0 1px 10px rgba(255, 255, 255, 0.70);
+      }
+    }
+
     html.winter #lang-btn {
       color: var(--w-ink);
       border-color: rgba(43, 60, 78, 0.55);

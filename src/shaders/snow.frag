@@ -8,6 +8,7 @@ uniform float uDustScale;      // tile repeats per world unit
 uniform float uCover;          // how dense the snow is where it lies
 uniform float uViewHalfX;      // world x at the left and right of the frame
 uniform float uBank;           // how far in from there the snow reaches
+uniform float uBankFit;        // that distance narrowed on a tall frame
 uniform float uBankEdge;       // how far the drift line wanders
 uniform float uMidSnow;        // the thin dust left over the open ice
 uniform float uErase;          // how completely a sweep takes it off
@@ -123,8 +124,18 @@ void main() {
   // so a band against the real wall would sit off screen on every shape.
   // Clamped so a very wide window still banks inside the pool.
   float wall  = min(uViewHalfX, 10.6);
-  float side  = (wall - abs(vWorldXZ.x)) / max(uBank, 0.15);
-  // The pool's own far ends do come into frame, at the very top and bottom
+
+  // uBank is a world distance, and on a tall frame that is the wrong unit: a
+  // phone held upright shows barely half the world width a laptop does, so the
+  // same 2.6 units eat most of it. uBankFit carries the correction, worked out
+  // from the frame's own shape in main.js, and is exactly 1.0 on anything
+  // landscape so the band there is untouched.
+  float bank  = max(uBank * uBankFit, 0.15);
+
+  float side  = (wall - abs(vWorldXZ.x)) / bank;
+  // The pool's own far ends do come into frame, at the very top and bottom.
+  // Measured down the length of the pool, which a portrait screen shows more
+  // of rather than less, so this one keeps the full width.
   float ends  = (49.0 - abs(vWorldXZ.y)) / max(uBank * 1.6, 0.15);
   float inward = min(side, ends);
 
